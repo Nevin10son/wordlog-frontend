@@ -1,9 +1,15 @@
 node_modules
 dist
 dist-ssr
-.env
-.env.*
-!.env.example
+.vite
 .DS_Store
 *.log
-.vite
+
+# Environment: ignore every .env variant, then re-admit the committed template.
+# The negation must come last, or a later wildcard would swallow it again.
+.env
+.env*
+!.env.example
+
+# Vercel CLI: project link and the OIDC token it writes to .env.local
+.vercel
