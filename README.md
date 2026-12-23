@@ -31,6 +31,26 @@ VITE_API_URL=https://your-api.example.com npm run build
 | Data | TanStack Query 5 (caching, refetching after changes) |
 | Interaction | motion (animations), cmdk (Ctrl+K palette), sonner (toasts), lucide-react (icons) |
 
+## Deploying (Vercel)
+
+[`vercel.json`](vercel.json) is already set up: it builds with Vite, serves `dist/`,
+rewrites every path to `index.html` so React Router's deep links survive a refresh,
+and marks the hashed files in `/assets/` immutable.
+
+Set one environment variable in the Vercel project:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | Your API's origin, no trailing slash — `https://wordlog-backend-xxxx.onrender.com` |
+
+**Vite inlines this at build time**, not at run time. Changing it in the Vercel
+dashboard does nothing on its own — you must redeploy for a new value to take
+effect. Locally you can leave it unset, because the dev server proxies `/api` to
+`localhost:5000`.
+
+Deploy the API first: you need its URL here, and once Vercel gives you a URL you
+must add it to the API's `CLIENT_URL` so CORS lets the browser through.
+
 ## The interface
 
 One rounded sheet of ruled paper on warm linen, with tabs down its right edge — Today, Archive, Days, Sources — the way a physical journal is indexed. Everything on the sheet is drawn with three moves: a 2px ink border, a hard offset shadow with no blur, and a flat colour fill. Nothing is soft, nothing glows, nothing is grey-on-grey.
