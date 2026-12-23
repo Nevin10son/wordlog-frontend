@@ -1,0 +1,330 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Wordlog — "ruled sheet".
+
+   The whole app is one rounded sheet of ruled paper laid on warm linen, with
+   tabs down its right edge like a physical journal. Everything on it is drawn
+   with the same three moves:
+
+     1. a hard 2px ink border,
+     2. a hard offset shadow (no blur — ink doesn't blur),
+     3. a flat colour fill.
+
+   Colour means exactly one thing: part of speech. Five brights carry the
+   twelve parts of speech, so a page of words is readable at a glance and the
+   palette never grows.
+--------------------------------------------------------------------------- */
+:root {
+  /* materials */
+  --linen: #e8e2d5;
+  --sheet: #fbf9f3;
+  --panel: #f2eee4;
+  --ink: #17171b;
+  --soft: #5f5c66;
+  --faint: #8d8a94;
+
+  /* --edge draws every border, --shade casts every shadow. They are the same
+     ink on paper; in the dark they part company, because a black border would
+     vanish and a white shadow would shout. */
+  --edge: #17171b;
+  --shade: #17171b;
+  --rule: rgba(23, 23, 27, 0.07);
+
+  /* the five brights + two neutrals */
+  --pop-blue: #2b2cd4;
+  --pop-red: #f5492b;
+  --pop-yellow: #f9ce32;
+  --pop-mint: #5fdca6;
+  --pop-pink: #f3a7d6;
+  --pop-ink: #17171b;
+  --pop-chalk: #fbf9f3;
+
+  --hard-1: 2px 2px 0 var(--shade);
+  --hard-2: 4px 4px 0 var(--shade);
+  --hard-3: 7px 7px 0 var(--shade);
+  --hard-4: 12px 12px 0 var(--shade);
+
+  color-scheme: light;
+}
+
+.dark {
+  --linen: #0e0e10;
+  --sheet: #1a1a1e;
+  --panel: #232328;
+  --ink: #f3f0e9;
+  --soft: #a5a2ac;
+  --faint: #76737d;
+
+  --edge: #e7e3da;
+  --shade: #000000;
+  --rule: rgba(243, 240, 233, 0.055);
+
+  --pop-chalk: #2a2a30;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-linen: var(--linen);
+  --color-sheet: var(--sheet);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-edge: var(--edge);
+  --color-rule: var(--rule);
+
+  --color-pop-blue: var(--pop-blue);
+  --color-pop-red: var(--pop-red);
+  --color-pop-yellow: var(--pop-yellow);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-pink: var(--pop-pink);
+  --color-pop-ink: var(--pop-ink);
+  --color-pop-chalk: var(--pop-chalk);
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --shadow-2xs: var(--hard-1);
+  --shadow-xs: var(--hard-1);
+  --shadow-sm: var(--hard-1);
+  --shadow-md: var(--hard-2);
+  --shadow-lg: var(--hard-3);
+  --shadow-xl: var(--hard-3);
+  --shadow-2xl: var(--hard-4);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-linen text-ink font-sans;
+  }
+
+  /* The display face is tight and heavy — headings are objects, not text. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.035em;
+  }
+
+  ::selection {
+    background: var(--pop-yellow);
+    color: #17171b;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--pop-blue);
+    outline-offset: 2px;
+  }
+
+  /* Native controls, made to match */
+  .dark input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+/* ---------- The sheet ---------- */
+
+/* The page-sized sheet of ruled paper everything sits on. */
+@utility sheet {
+  @apply relative rounded-[28px] border-2 border-edge bg-sheet sm:rounded-[36px];
+}
+
+/* Faint horizontal ruling, like a notebook. Purely decorative. */
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 43px,
+    var(--rule) 43px,
+    var(--rule) 44px
+  );
+}
+
+/* ---------- The three moves ---------- */
+
+@utility hard {
+  @apply border-2 border-edge;
+  box-shadow: var(--hard-2);
+}
+@utility hard-sm {
+  @apply border-2 border-edge;
+  box-shadow: var(--hard-1);
+}
+@utility hard-lg {
+  @apply border-2 border-edge;
+  box-shadow: var(--hard-3);
+}
+@utility hard-xl {
+  @apply border-[3px] border-edge;
+  box-shadow: var(--hard-4);
+}
+/* The selected state of a chip: it lifts off the sheet by the smallest step. */
+@utility raised {
+  box-shadow: var(--hard-1);
+}
+
+/* Border only — for things that sit flat on the sheet. */
+@utility flat {
+  @apply border-2 border-edge;
+}
+
+/* A card that answers to the pointer: it rises, and its shadow grows with it. */
+@utility lift {
+  @apply transition duration-150 ease-out;
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--hard-3);
+  }
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--hard-1);
+  }
+}
+
+/* ---------- Controls ---------- */
+
+@utility btn {
+  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-edge px-4 py-2.5
+    text-sm font-bold transition duration-150 ease-out
+    disabled:pointer-events-none disabled:opacity-45;
+  box-shadow: var(--hard-2);
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--hard-3);
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--shade);
+  }
+}
+@utility btn-primary {
+  @apply btn text-[#17171b];
+  background: var(--pop-red);
+}
+@utility btn-ink {
+  @apply btn;
+  background: #17171b;
+  color: #fbf9f3;
+}
+@utility btn-yellow {
+  @apply btn text-[#17171b];
+  background: var(--pop-yellow);
+}
+@utility btn-plain {
+  @apply btn bg-sheet text-ink;
+}
+/* No border, no shadow: for low-stakes actions that shouldn't shout. */
+@utility btn-quiet {
+  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold
+    text-soft transition hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-45;
+}
+@utility icon-btn {
+  @apply inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-soft transition
+    hover:bg-ink/8 hover:text-ink;
+}
+@utility icon-btn-hard {
+  @apply inline-flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-edge bg-sheet
+    text-ink transition duration-150;
+  box-shadow: var(--hard-1);
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--hard-2);
+  }
+  &:active {
+    transform: translate(1px, 1px);
+    box-shadow: 0 0 0 var(--shade);
+  }
+}
+
+@utility field {
+  @apply w-full rounded-xl border-2 border-edge bg-sheet px-3.5 py-2.5 text-[15px] font-medium text-ink
+    transition outline-none placeholder:font-normal placeholder:text-faint;
+  box-shadow: var(--hard-1);
+  &:focus {
+    box-shadow: var(--hard-2);
+    outline: none;
+    transform: translate(-1px, -1px);
+  }
+}
+
+/* A pill with a border, used for filters and parts of speech. */
+@utility chip {
+  @apply inline-flex shrink-0 items-center gap-2 rounded-full border-2 border-edge bg-sheet px-3.5 py-1.5
+    text-sm font-bold text-ink transition duration-150;
+}
+
+/* ---------- Type ---------- */
+
+/* Mono micro-label: the handwriting of a filing system. */
+@utility stamp {
+  @apply font-mono text-[11px] font-medium tracking-[0.14em] uppercase;
+}
+
+/* Headlines: the display setting. */
+@utility display {
+  @apply font-extrabold;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bits ---------- */
+
+@utility logo-mark {
+  @apply flex items-center justify-center rounded-[11px] bg-[#17171b] font-extrabold text-[color:var(--pop-yellow)];
+}
+
+/* Masonry for the archive: cards keep their natural height and tile upward. */
+@utility masonry {
+  column-gap: 1rem;
+  & > * {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+}
+
+/* cmdk */
+[cmdk-item][data-selected='true'] {
+  background: var(--pop-yellow);
+  color: #17171b;
+}
+[cmdk-item][data-selected='true'] .cmdk-hint {
+  color: #17171b;
+  opacity: 0.65;
+}
+
+/* sonner, squared off to match */
+[data-sonner-toast] {
+  border-width: 2px !important;
+  border-radius: 14px !important;
+  box-shadow: var(--hard-2) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .lift:hover,
+  .btn:hover {
+    transform: none !important;
+  }
+}
